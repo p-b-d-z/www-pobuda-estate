@@ -12,6 +12,9 @@
     "design:lint": "designmd lint DESIGN.md",
     "design:theme": "designmd export --format css-tailwind DESIGN.md > src/styles/theme.css",
     "design:diff": "designmd diff DESIGN.md DESIGN-v2.md",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "astro check && tsc --noEmit -p test/tsconfig.json",
     "deploy": "astro build && wrangler deploy"
   },
   "repository": {
@@ -32,8 +35,12 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@cloudflare/workers-types": "^5.20261225.1",
     "@google/design.md": "^0.4.0",
+    "@types/node": "^26.6.6",
     "typescript": "^6.0.3",
+    "vitest": "^4.1.12",
     "wrangler": "^4.141.0"
   }
 }

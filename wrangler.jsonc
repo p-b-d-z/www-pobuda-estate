@@ -1,13 +1,48 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "www-pobuda-estate",
+  "account_id": "2342c30bd94a1fd213123e21aec3167d",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-09-25",
+  "compatibility_flags": ["nodejs_compat"],
+  // No workers.dev / preview URL: /admin* is gated by Cloudflare Access on the
+  // custom hostnames below, and an uncovered preview hostname would bypass it.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Every request runs through src/worker.ts first so /api/track and /admin*
+  // work; everything else falls through to the built Astro assets in dist/.
+  // Explicit hostnames only (not *pobuda.estate/* or *pobudz.net/*), so
+  // images.pobuda.estate and the other pobudz.net subdomains are left alone.
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    "run_worker_first": true
   },
   "routes": [
-    { "pattern": "*pobuda.estate/*", "zone_name": "pobuda.estate" },
-    { "pattern": "*pobudz.net/*", "zone_name": "pobudz.net" }
+    { "pattern": "pobuda.estate/*", "zone_name": "pobuda.estate" },
+    { "pattern": "www.pobuda.estate/*", "zone_name": "pobuda.estate" }
+  ],
+  // Trust the Cloudflare Access login on /admin (src/lib/access.ts). Not
+  // secrets: the AUD is inside every Access token. The single Access app
+  // "Pobuda Estate WWW Admin" covers both destinations:
+  //   pobuda.estate/admin* and www.pobuda.estate/admin*
+  // so both hostnames share one AUD. ACCESS_AUD still supports a
+  // comma-separated list if separate apps are ever created per hostname.
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "pbdz.cloudflareaccess.com",
+    "ACCESS_AUD": "626a7ef196512b2515fc4f3ad5be0e7c062ce2213832220436abdfd3ee289020"
+  },
+  // Strict per-IP and global rate limits for /api/track (src/lib/rate-limiter.ts).
+  "durable_objects": {
+    "bindings": [{ "name": "RATE_LIMITER", "class_name": "RateLimiter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiter"] }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pobuda-estate-analytics",
+      "database_id": "4cc0fd94-a3c2-40c9-a64c-83f27c391260"
+    }
   ]
 }

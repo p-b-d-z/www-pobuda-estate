@@ -35,3 +35,7 @@ CONTEXT.md
 # Astro
 .astro/
 dist/
+
+# Local Worker secrets / dev-only vars (e.g. BYPASS_AUTH)
+.dev.vars
+.dev.vars.*
